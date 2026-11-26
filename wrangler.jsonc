@@ -1,8 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "webapp",
+  "name": "eunyeon-web",
   "compatibility_date": "2026-02-27",
-  "pages_build_output_dir": "./dist",
+  "pages_build_output_dir": "./public",
   "compatibility_flags": [
     "nodejs_compat"
   ]

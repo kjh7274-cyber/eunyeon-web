@@ -2,45 +2,67 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
 serve(async (req) => {
-  // 웹에서 요청을 보낼 때 보안상 필요한 설정 (CORS)
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' } })
+    return new Response('ok', { headers: corsHeaders })
   }
 
   try {
-    // 폼에서 입력한 정보 가져오기
-    const { name, phone, service, message } = await req.json()
+    if (!RESEND_API_KEY) {
+      console.error('RESEND_API_KEY is not set')
+      return new Response(JSON.stringify({ error: 'RESEND_API_KEY not configured' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 500,
+      })
+    }
 
-    // Resend를 통해 관리자 이메일로 알림 보내기
+    const { name, phone, service, message } = await req.json()
+    console.log(`Contact form received: name=${name}, phone=${phone}, service=${service}`)
+
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${RESEND_API_KEY}`
+        'Authorization': `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: 'Eunyeon Website <onboarding@resend.dev>', // Resend 기본 발신자
-        to: ['kgh7274@gmail.com'], // 🚨 여기에 알림을 받을 본인의 진짜 이메일 주소를 적으세요!
-        subject: `[새로운 문의 접수] ${name} 님 (${service})`,
+        from: 'Eunyeon Website <onboarding@resend.dev>',
+        to: ['eunyeon266@gmail.com'],
+        subject: `[새로운 문의 접수] ${name} 님 (${service ?? '미선택'})`,
         html: `
           <h2>새로운 홈페이지 문의가 접수되었습니다.</h2>
           <p><strong>이름:</strong> ${name}</p>
           <p><strong>연락처:</strong> ${phone}</p>
-          <p><strong>서비스:</strong> ${service}</p>
-          <p><strong>문의내용:</strong><br/>${message}</p>
+          <p><strong>서비스:</strong> ${service ?? '미입력'}</p>
+          <p><strong>문의내용:</strong><br/>${message ?? '미입력'}</p>
         `,
-      })
+      }),
     })
 
     const data = await res.json()
-    return new Response(JSON.stringify(data), {
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+    console.log(`Resend response: status=${res.status}`, JSON.stringify(data))
+
+    if (!res.ok) {
+      console.error('Resend error:', JSON.stringify(data))
+      return new Response(JSON.stringify({ error: 'Resend API failed', detail: data }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 500,
+      })
+    }
+
+    return new Response(JSON.stringify({ ok: true, id: data.id }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     })
   } catch (error) {
+    console.error('Unexpected error:', error.message)
     return new Response(JSON.stringify({ error: error.message }), {
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 400,
     })
   }
