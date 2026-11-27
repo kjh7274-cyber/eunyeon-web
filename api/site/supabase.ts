@@ -5,13 +5,13 @@
 //   이 키는 절대 코드에 적지 말고 Cloudflare Pages 환경변수(Secret) / 로컬 .env.local 에만 넣어 주세요.
 // =====================================================================================
 
-export const SUPABASE_URL = 'https://jsdjsjmoaypunvwtyvsy.supabase.co'
-export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Mct2ke9kiHkebD0DgJ7dRQ_i4imACSG'
+export const SUPABASE_URL = 'https://hoilnupfbjxgkcuxmuic.supabase.co'
+export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NopKJDiBeH2L6cRE5jRcgA_8ghEbBBi'
 
 export const GALLERY_BUCKET = 'gallery'
 export const GALLERY_TABLE = 'gallery'
 
-export const keyHeaders = (key: string) => ({ apikey: key, Authorization: `Bearer ${key}` })
+export const keyHeaders = (key: string): Record<string, string> => ({ apikey: key, Authorization: `Bearer ${key}` })
 
 export const publicImageUrl = (path: string) =>
   `${SUPABASE_URL}/storage/v1/object/public/${GALLERY_BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`

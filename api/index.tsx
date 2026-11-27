@@ -8,8 +8,8 @@ import { aboutPage, businessPage, contactPage, galleryPage, homePage, locationPa
 const app = new Hono()
 
 // [설정] Supabase 정보 (관리자 비밀번호는 환경변수 ADMIN_PASSWORD 로 관리 - api/admin-auth.ts)
-const supabaseUrl = 'https://jsdjsjmoaypunvwtyvsy.supabase.co';
-const supabaseKey = 'sb_publishable_Mct2ke9kiHkebD0DgJ7dRQ_i4imACSG';
+const supabaseUrl = 'https://hoilnupfbjxgkcuxmuic.supabase.co';
+const supabaseKey = 'sb_publishable_NopKJDiBeH2L6cRE5jRcgA_8ghEbBBi';
 
 // --- [공개 홈페이지] (페이지 코드는 api/site/ 폴더에서 관리) ---
 app.get('/', (c) => c.html(homePage()))

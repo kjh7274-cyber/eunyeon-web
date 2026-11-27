@@ -33,3 +33,6 @@ lerna-debug.log*
 .DS_Store
 .vercel
 .env*
+
+# supabase CLI 임시 파일 (링크 정보 등)
+supabase/.temp/
