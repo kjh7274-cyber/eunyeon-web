@@ -5,7 +5,7 @@
 // - 필요한 DB 테이블·Storage 버킷은 supabase/migrations/20261127000000_gallery.sql 로 생성합니다.
 // =====================================================================================
 import type { Context, Hono } from 'hono'
-import { getCookie } from 'hono/cookie'
+import { isAdmin } from './admin-auth'
 import { GALLERY_CATEGORIES, type GalleryRow, fetchGalleryRows } from './site/gallery'
 import { esc } from './site/layout'
 import { GALLERY_BUCKET, GALLERY_TABLE, SUPABASE_URL, keyHeaders, publicImageUrl } from './site/supabase'
@@ -13,8 +13,6 @@ import { GALLERY_BUCKET, GALLERY_TABLE, SUPABASE_URL, keyHeaders, publicImageUrl
 const MAX_BYTES = 10 * 1024 * 1024
 const ALLOWED_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 
-// 기존 관리자 페이지와 동일한 로그인 확인 방식 (보안 개선 시 이 함수도 함께 수정)
-const isAdmin = (c: Context) => getCookie(c, 'admin_session') === 'true'
 const serviceKey = (c: Context): string | undefined => (c.env as any)?.SUPABASE_SERVICE_ROLE_KEY
 
 const MESSAGES: Record<string, { type: 'ok' | 'err'; text: string }> = {
@@ -36,7 +34,7 @@ const todayKST = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slic
 export function registerGalleryAdmin(app: Hono<any>) {
   // --- 목록 + 업로드 폼 ---
   app.get('/admin/gallery', async (c) => {
-    if (!isAdmin(c)) return c.redirect('/admin/login')
+    if (!(await isAdmin(c))) return c.redirect('/admin/login')
     const key = serviceKey(c)
     let rows: GalleryRow[] = []
     let loadError = false
@@ -52,7 +50,7 @@ export function registerGalleryAdmin(app: Hono<any>) {
 
   // --- 업로드 ---
   app.post('/admin/gallery/upload', async (c) => {
-    if (!isAdmin(c)) return c.redirect('/admin/login')
+    if (!(await isAdmin(c))) return c.redirect('/admin/login')
     const key = serviceKey(c)
     if (!key) return c.redirect('/admin/gallery?msg=nokey')
 
@@ -96,7 +94,7 @@ export function registerGalleryAdmin(app: Hono<any>) {
 
   // --- 삭제 ---
   app.post('/admin/gallery/delete', async (c) => {
-    if (!isAdmin(c)) return c.redirect('/admin/login')
+    if (!(await isAdmin(c))) return c.redirect('/admin/login')
     const key = serviceKey(c)
     if (!key) return c.redirect('/admin/gallery?msg=nokey')
 

@@ -1,13 +1,13 @@
 import { Hono } from 'hono'
 import { handle } from 'hono/cloudflare-pages'
-import { getCookie, setCookie } from 'hono/cookie'
+import { adminLogin, adminLogout, isAdmin, isAdminConfigured } from './admin-auth'
 import { registerGalleryAdmin } from './admin-gallery'
+import { esc } from './site/layout'
 import { aboutPage, businessPage, contactPage, galleryPage, homePage, locationPage, notFoundPage } from './site/pages'
 
 const app = new Hono()
 
-// [설정] 비밀번호 및 Supabase 정보
-const ADMIN_PASSWORD = "7274"; 
+// [설정] Supabase 정보 (관리자 비밀번호는 환경변수 ADMIN_PASSWORD 로 관리 - api/admin-auth.ts)
 const supabaseUrl = 'https://jsdjsjmoaypunvwtyvsy.supabase.co';
 const supabaseKey = 'sb_publishable_Mct2ke9kiHkebD0DgJ7dRQ_i4imACSG';
 
@@ -24,7 +24,9 @@ app.get('/gallery', async (c) => c.html(await galleryPage()))
 app.get('/contact', (c) => c.html(contactPage()))
 
 // --- [관리자 로그인 화면] ---
-app.get('/admin/login', (c) => {
+app.get('/admin/login', async (c) => {
+  if (await isAdmin(c)) return c.redirect('/admin');
+  const notConfigured = !isAdminConfigured(c);
   return c.html(`
     <!DOCTYPE html>
     <html lang="ko">
@@ -40,6 +42,7 @@ app.get('/admin/login', (c) => {
           <h1 class="text-2xl font-bold tracking-tighter text-[#D4AF37]">EUNYEON <span class="text-white">ADMIN</span></h1>
           <p class="text-zinc-500 text-sm mt-2 font-medium">관리자 암호를 입력하세요.</p>
         </div>
+        ${notConfigured ? '<p class="mb-4 px-3 py-2 rounded text-xs bg-red-500/10 text-red-300 border border-red-500/20">서버에 ADMIN_PASSWORD 환경변수가 설정되지 않아 로그인할 수 없습니다.</p>' : ''}
         <form method="POST" action="/admin/login" class="flex flex-col gap-4">
           <input type="password" name="password" placeholder="비밀번호" required 
                  class="bg-slate-950 border border-zinc-700 px-4 py-3 rounded outline-none focus:border-[#D4AF37] transition-colors" />
@@ -54,8 +57,7 @@ app.get('/admin/login', (c) => {
 // --- [관리자 로그인 처리] ---
 app.post('/admin/login', async (c) => {
   const body = await c.req.parseBody();
-  if (body.password === ADMIN_PASSWORD) {
-    setCookie(c, 'admin_session', 'true', { maxAge: 60 * 60 * 24, httpOnly: true, path: '/' });
+  if (await adminLogin(c, String(body.password ?? ''))) {
     return c.redirect('/admin');
   }
   return c.html("<script>alert('비밀번호가 틀렸습니다.'); history.back();</script>");
@@ -63,8 +65,7 @@ app.post('/admin/login', async (c) => {
 
 // --- [관리자 메인 목록] ---
 app.get('/admin', async (c) => {
-  const session = getCookie(c, 'admin_session');
-  if (session !== 'true') return c.redirect('/admin/login');
+  if (!(await isAdmin(c))) return c.redirect('/admin/login');
 
   let contacts: any[] = [];
   try {
@@ -86,11 +87,10 @@ app.get('/admin', async (c) => {
 
 // --- [상태 변경 처리] ---
 app.post('/admin/status', async (c) => {
-  const session = getCookie(c, 'admin_session');
-  if (session !== 'true') return c.redirect('/admin/login');
+  if (!(await isAdmin(c))) return c.redirect('/admin/login');
 
   const body = await c.req.parseBody();
-  const id = body.id;
+  const id = encodeURIComponent(String(body.id ?? ''));
   const currentStatus = body.status;
   const newStatus = currentStatus === '처리완료' ? '대기중' : '처리완료';
 
@@ -113,11 +113,10 @@ app.post('/admin/status', async (c) => {
 
 // --- [삭제 처리] ---
 app.post('/admin/delete', async (c) => {
-  const session = getCookie(c, 'admin_session');
-  if (session !== 'true') return c.redirect('/admin/login');
+  if (!(await isAdmin(c))) return c.redirect('/admin/login');
 
   const body = await c.req.parseBody();
-  const id = body.id;
+  const id = encodeURIComponent(String(body.id ?? ''));
 
   try {
     await fetch(`${supabaseUrl}/rest/v1/contacts?id=eq.${id}`, {
@@ -135,7 +134,7 @@ app.post('/admin/delete', async (c) => {
 
 // --- [관리자 로그아웃] ---
 app.get('/admin/logout', (c) => {
-  setCookie(c, 'admin_session', '', { maxAge: 0, path: '/' });
+  adminLogout(c);
   return c.redirect('/admin/login');
 });
 
@@ -214,21 +213,21 @@ function getAdminHTML(contacts: any[]): string {
               ${contacts.map(c => `
                 <tr class="hover:bg-white/[0.02] transition-colors">
                   <td class="p-4 text-zinc-500 whitespace-nowrap">${new Date(c.created_at).toLocaleString('ko-KR')}</td>
-                  <td class="p-4 font-bold text-zinc-100">${c.name}<br/><span class="text-xs text-zinc-500 font-normal">${c.service}</span></td>
-                  <td class="p-4 text-zinc-300">${c.phone}</td>
-                  <td class="p-4 text-zinc-400 max-w-xs truncate" title="${c.message}">${c.message}</td>
+                  <td class="p-4 font-bold text-zinc-100">${esc(c.name ?? '')}<br/><span class="text-xs text-zinc-500 font-normal">${esc(c.service ?? '')}</span></td>
+                  <td class="p-4 text-zinc-300">${esc(c.phone ?? '')}</td>
+                  <td class="p-4 text-zinc-400 max-w-xs truncate" title="${esc(c.message ?? '')}">${esc(c.message ?? '')}</td>
                   <td class="p-4 text-center">
                     <form method="POST" action="/admin/status" class="inline">
-                      <input type="hidden" name="id" value="${c.id}" />
-                      <input type="hidden" name="status" value="${c.status || '대기중'}" />
+                      <input type="hidden" name="id" value="${esc(String(c.id))}" />
+                      <input type="hidden" name="status" value="${esc(c.status || '대기중')}" />
                       <button type="submit" class="px-3 py-1 rounded text-xs font-bold transition-colors ${c.status === '처리완료' ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30' : 'bg-[#D4AF37]/20 text-[#D4AF37] hover:bg-[#D4AF37]/30'}">
-                        ${c.status || '대기중'}
+                        ${esc(c.status || '대기중')}
                       </button>
                     </form>
                   </td>
                   <td class="p-4 text-center">
                     <form method="POST" action="/admin/delete" class="inline" onsubmit="return confirm('정말 이 문의를 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.');">
-                      <input type="hidden" name="id" value="${c.id}" />
+                      <input type="hidden" name="id" value="${esc(String(c.id))}" />
                       <button type="submit" class="text-red-400 hover:text-red-300 bg-red-400/10 hover:bg-red-400/20 px-3 py-1 rounded text-xs transition-colors">삭제</button>
                     </form>
                   </td>
