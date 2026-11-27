@@ -9,7 +9,11 @@ const app = new Hono()
 
 // [설정] Supabase 정보 (관리자 비밀번호는 환경변수 ADMIN_PASSWORD 로 관리 - api/admin-auth.ts)
 const supabaseUrl = 'https://hoilnupfbjxgkcuxmuic.supabase.co';
-const supabaseKey = 'sb_publishable_NopKJDiBeH2L6cRE5jRcgA_8ghEbBBi';
+const supabaseKey = 'sb_publishable_NopKJDiBeH2L6cRE5jRcgA_8ghEbBBi'; // 공개 키: 문의 "등록"만 가능 (contacts RLS)
+
+// 관리자 화면의 문의 조회·상태 변경·삭제는 비밀 키(환경변수 SUPABASE_SERVICE_ROLE_KEY)로만 수행
+const adminKey = (c: any): string => (c.env as any)?.SUPABASE_SERVICE_ROLE_KEY || '';
+const noKeyText = "서버에 SUPABASE_SERVICE_ROLE_KEY 환경변수가 설정되지 않아 문의 목록을 불러올 수 없습니다.";
 
 // --- [공개 홈페이지] (페이지 코드는 api/site/ 폴더에서 관리) ---
 app.get('/', (c) => c.html(homePage()))
@@ -67,19 +71,23 @@ app.post('/admin/login', async (c) => {
 app.get('/admin', async (c) => {
   if (!(await isAdmin(c))) return c.redirect('/admin/login');
 
+  const key = adminKey(c);
+  if (!key) return c.text(noKeyText, 500);
+
   let contacts: any[] = [];
   try {
     const res = await fetch(`${supabaseUrl}/rest/v1/contacts?select=*&order=created_at.desc`, {
       headers: {
-        'apikey': supabaseKey,
-        'Authorization': `Bearer ${supabaseKey}`,
+        'apikey': key,
+        'Authorization': `Bearer ${key}`,
         'Content-Type': 'application/json'
       }
     });
     if (!res.ok) throw new Error('데이터베이스 연동 실패');
     contacts = (await res.json()) as any[]; 
   } catch (err) {
-    return c.text("데이터를 불러오지 못했습니다. Vercel 네트워크 상태를 확인하세요.");
+    console.error(err);
+    return c.text("데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.", 500);
   }
 
   return c.html(getAdminHTML(contacts));
@@ -93,13 +101,15 @@ app.post('/admin/status', async (c) => {
   const id = encodeURIComponent(String(body.id ?? ''));
   const currentStatus = body.status;
   const newStatus = currentStatus === '처리완료' ? '대기중' : '처리완료';
+  const key = adminKey(c);
+  if (!key) return c.text(noKeyText, 500);
 
   try {
     await fetch(`${supabaseUrl}/rest/v1/contacts?id=eq.${id}`, {
       method: 'PATCH',
       headers: {
-        'apikey': supabaseKey,
-        'Authorization': `Bearer ${supabaseKey}`,
+        'apikey': key,
+        'Authorization': `Bearer ${key}`,
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
@@ -117,13 +127,15 @@ app.post('/admin/delete', async (c) => {
 
   const body = await c.req.parseBody();
   const id = encodeURIComponent(String(body.id ?? ''));
+  const key = adminKey(c);
+  if (!key) return c.text(noKeyText, 500);
 
   try {
     await fetch(`${supabaseUrl}/rest/v1/contacts?id=eq.${id}`, {
       method: 'DELETE',
       headers: {
-        'apikey': supabaseKey,
-        'Authorization': `Bearer ${supabaseKey}`
+        'apikey': key,
+        'Authorization': `Bearer ${key}`
       }
     });
   } catch (e) {
