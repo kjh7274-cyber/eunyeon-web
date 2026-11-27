@@ -1,13 +1,16 @@
+// Vercel: Edge 런타임에서 실행 (운영 배포)
+export const config = { runtime: 'edge' }
+
 import { Hono } from 'hono'
 import { handle } from 'hono/cloudflare-pages'
-import { adminLogin, adminLogout, isAdmin, isAdminConfigured } from './admin-auth'
-import { registerGalleryAdmin } from './admin-gallery'
-import { esc } from './site/layout'
-import { aboutPage, businessPage, contactPage, galleryPage, homePage, locationPage, notFoundPage } from './site/pages'
+import { adminLogin, adminLogout, isAdmin, isAdminConfigured } from './_lib/admin-auth'
+import { registerGalleryAdmin } from './_lib/admin-gallery'
+import { esc } from './_lib/site/layout'
+import { aboutPage, businessPage, contactPage, galleryPage, homePage, locationPage, notFoundPage } from './_lib/site/pages'
 
 const app = new Hono()
 
-// [설정] Supabase 정보 (관리자 비밀번호는 환경변수 ADMIN_PASSWORD 로 관리 - api/admin-auth.ts)
+// [설정] Supabase 정보 (관리자 비밀번호는 환경변수 ADMIN_PASSWORD 로 관리 - api/_lib/admin-auth.ts)
 const supabaseUrl = 'https://hoilnupfbjxgkcuxmuic.supabase.co';
 const supabaseKey = 'sb_publishable_NopKJDiBeH2L6cRE5jRcgA_8ghEbBBi'; // 공개 키: 문의 "등록"만 가능 (contacts RLS)
 
@@ -255,11 +258,36 @@ function getAdminHTML(contacts: any[]): string {
   `;
 }
 
-// --- [관리자 - 갤러리 관리] (api/admin-gallery.ts) ---
+// --- [관리자 - 갤러리 관리] (api/_lib/admin-gallery.ts) ---
 registerGalleryAdmin(app)
 
 // --- [404] ---
 app.notFound((c) => c.html(notFoundPage(), 404))
 
+// =====================================================================================
+// 실행 진입점
+// - Vercel(운영): default export. 환경변수는 process.env 에서 읽어 c.env 로 전달하고,
+//   Vercel이 넘겨주는 context.waitUntil 을 c.executionCtx.waitUntil 로 연결합니다. (문의 메일 발송용)
+// - 로컬 개발 서버(npm run dev): vite.config.ts 에서 named export 'app' 사용
+// - Cloudflare Pages: onRequest (functions/[[path]].ts)
+// =====================================================================================
+const vercelEnv = () => ({
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
+  ADMIN_SESSION_SECRET: process.env.ADMIN_SESSION_SECRET,
+  SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+})
+
+type VercelContext = { waitUntil?: (p: Promise<unknown>) => void }
+
+export default function vercelHandler(req: Request, context?: VercelContext) {
+  return app.fetch(req, vercelEnv(), {
+    waitUntil: (p: Promise<unknown>) => {
+      if (context?.waitUntil) context.waitUntil(p)
+    },
+    passThroughOnException() {},
+    props: {},
+  } as any)
+}
+
+export { app }
 export const onRequest = handle(app)
-export default app // 로컬 개발 서버(npm run dev)용
