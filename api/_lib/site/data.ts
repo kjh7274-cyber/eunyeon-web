@@ -88,7 +88,7 @@ export const SERVICES: Service[] = [
     slug: 'security',
     title: '경비·보안',
     titleEn: 'Facility Security',
-    image: '/images/biz-security.jpg',
+    image: '/images/biz-security-control.jpg',
     summary: '출입 통제와 순찰, 관제로 시설과 자산을 빈틈없이 지킵니다.',
     headline: '시설의 안전을 상시 관리합니다',
     intro: [
@@ -107,7 +107,7 @@ export const SERVICES: Service[] = [
     slug: 'cleaning',
     title: '미화·위생 관리',
     titleEn: 'Cleaning & Hygiene',
-    image: '/images/biz-cleaning.jpg',
+    image: '/images/biz-cleaning-lobby.jpg',
     summary: '교육받은 미화 인력과 전문 장비로 쾌적한 환경을 유지합니다.',
     headline: '깨끗한 공간이 신뢰를 만듭니다',
     intro: [
