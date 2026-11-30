@@ -88,7 +88,7 @@ export const SERVICES: Service[] = [
     slug: 'security',
     title: '경비·보안',
     titleEn: 'Facility Security',
-    image: '/images/biz-security-control.jpg',
+    image: '/images/biz-security-building.jpg',
     summary: '출입 통제와 순찰, 관제로 시설과 자산을 빈틈없이 지킵니다.',
     headline: '시설의 안전을 상시 관리합니다',
     intro: [
