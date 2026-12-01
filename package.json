@@ -6,7 +6,7 @@
     "build": "echo ok"
   },
   "dependencies": {
-    "hono": "^4.12.3"
+    "hono": "^4.12.27"
   },
   "devDependencies": {
     "@hono/vite-dev-server": "^0.18.2",
