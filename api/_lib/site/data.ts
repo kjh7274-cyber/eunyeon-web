@@ -4,6 +4,9 @@
 // - 갤러리 사진은 ./gallery.ts 에서 관리합니다.
 // =====================================================================================
 
+// 공식 도메인 (canonical, og:url, sitemap.xml, robots.txt 에 사용). 끝에 / 를 붙이지 않습니다.
+export const SITE_URL = 'https://www.eunyeon26.co.kr'
+
 export const COMPANY = {
   name: '주식회사 은연',
   nameEn: 'EUNYEON Co., Ltd.',

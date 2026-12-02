@@ -1,6 +1,6 @@
-import { COMPANY, NAV } from './data'
+import { COMPANY, NAV, SITE_URL } from './data'
 
-const ASSET_VERSION = '20261127d'
+const ASSET_VERSION = '20261202a'
 
 export const esc = (s: string) =>
   String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!)
@@ -34,6 +34,8 @@ type LayoutOpts = {
 export function layout({ title, description, path, transparentHeader = false, body }: LayoutOpts): string {
   const fullTitle = title ? `${title} | ${COMPANY.name}` : `${COMPANY.name} | 경호·경비·미화 종합 관리`
   const desc = description || '주식회사 은연은 경호, 경비·보안, 미화·위생 관리, 혼잡교통유도 서비스를 제공하는 종합 관리 전문 기업입니다.'
+  const isNotFound = path === '/404'
+  const pageUrl = `${SITE_URL}${path === '/' ? '/' : path}`
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -41,10 +43,15 @@ export function layout({ title, description, path, transparentHeader = false, bo
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(desc)}">
+${isNotFound ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(pageUrl)}">`}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(COMPANY.name)}">
+<meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="/og-image.png">
-<meta property="og:type" content="website">
+${isNotFound ? '' : `<meta property="og:url" content="${esc(pageUrl)}">`}
+<meta property="og:image" content="${SITE_URL}/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/logo-optimized.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">

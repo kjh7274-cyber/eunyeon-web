@@ -5,6 +5,7 @@ import { Hono } from 'hono'
 import { handle } from 'hono/cloudflare-pages'
 import { adminLogin, adminLogout, isAdmin, isAdminConfigured } from './_lib/admin-auth'
 import { registerGalleryAdmin } from './_lib/admin-gallery'
+import { SERVICES, SITE_URL } from './_lib/site/data'
 import { esc } from './_lib/site/layout'
 import { aboutPage, businessPage, contactPage, galleryPage, homePage, locationPage, notFoundPage } from './_lib/site/pages'
 
@@ -29,6 +30,17 @@ app.get('/business/:slug', (c) => {
 })
 app.get('/gallery', async (c) => c.html(await galleryPage()))
 app.get('/contact', (c) => c.html(contactPage()))
+
+// --- [검색엔진용 사이트맵] (공식 도메인 SITE_URL 기준, 사업분야 페이지는 data.ts 에서 자동 생성) ---
+app.get('/sitemap.xml', (c) => {
+  const paths = ['/', '/about', '/about/location', ...SERVICES.map((s) => `/business/${s.slug}`), '/gallery', '/contact']
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${paths.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n')}
+</urlset>
+`
+  return c.body(xml, 200, { 'Content-Type': 'application/xml; charset=utf-8' })
+})
 
 // --- [관리자 로그인 화면] ---
 app.get('/admin/login', async (c) => {
