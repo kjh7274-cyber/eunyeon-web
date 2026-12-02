@@ -43,6 +43,9 @@ export function layout({ title, description, path, transparentHeader = false, bo
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(desc)}">
+<!-- 검색엔진 사이트 소유권 확인 (네이버 서치어드바이저 / 구글 서치콘솔) -->
+<meta name="naver-site-verification" content="92261215f3263fc0989f969e201b6e426a7164e5" />
+<meta name="google-site-verification" content="0txcAEYEyL1yf0jvVMz1yhjQ853PAuFVZtgu-j320pI" />
 ${isNotFound ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(pageUrl)}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(COMPANY.name)}">
