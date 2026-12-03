@@ -164,7 +164,7 @@ export const HERO_SLIDES = [
   {
     image: '/images/hero-building.jpg',
     eyebrow: 'EUNYEON SECURITY & FACILITY',
-    title: '드러나지 않게,<br>확실하게 지킵니다.',
+    title: '드러나지 않게,<br>가장 가까이에서 지킵니다.',
     desc: '경호·경비·미화까지, 건물과 사람의 안전을 책임지는 종합 관리 파트너',
   },
   {

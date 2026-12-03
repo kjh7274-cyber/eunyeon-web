@@ -1,6 +1,6 @@
 import { COMPANY, NAV, SITE_URL } from './data'
 
-const ASSET_VERSION = '20261204b'
+const ASSET_VERSION = '20261205a'
 
 export const esc = (s: string) =>
   String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!)
@@ -61,10 +61,6 @@ ${isNotFound ? '' : `<meta property="og:url" content="${esc(pageUrl)}">`}
 <link rel="icon" type="image/png" href="/logo-optimized.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<!-- 큰 제목 전용 글꼴: 나눔명조 ExtraBold (OFL, 상업 사용 가능) -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&display=swap">
 <link rel="stylesheet" href="/static/site.css?v=${ASSET_VERSION}">
 </head>
 <body>
