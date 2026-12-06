@@ -1,6 +1,6 @@
 import { COMPANY, NAV, SITE_URL } from './data'
 
-const ASSET_VERSION = '20261205c'
+const ASSET_VERSION = '20261206a'
 
 export const esc = (s: string) =>
   String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!)
@@ -56,7 +56,7 @@ ${isNotFound ? '' : `<meta property="og:url" content="${esc(pageUrl)}">`}
 <meta property="og:image" content="${SITE_URL}/og-image.png?v=20261203">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(COMPANY.name)} EUNYEON SECURITY & FACILITY">
+<meta property="og:image:alt" content="${esc(COMPANY.name)} EUNYEON SECURITY & FACILITIES">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/logo-optimized.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -104,7 +104,7 @@ function header(path: string, transparent: boolean): string {
   <div class="header-inner container">
     <a class="brand" href="/" aria-label="${esc(COMPANY.name)} 홈">
       <img src="/logo-optimized.png" alt="" width="36" height="36">
-      <span class="brand-text"><strong>EUNYEON</strong><span>SECURITY &amp; FACILITY</span></span>
+      <span class="brand-text"><strong>EUNYEON</strong><span>SECURITY &amp; FACILITIES</span></span>
     </a>
     <nav class="gnb" aria-label="주 메뉴" data-gnb>
       <ul class="gnb-list">${gnb}</ul>
@@ -125,7 +125,7 @@ function header(path: string, transparent: boolean): string {
   <div class="m-drawer-backdrop" data-menu-close></div>
   <div class="m-drawer-panel" role="dialog" aria-modal="true" aria-label="전체 메뉴">
     <div class="m-drawer-head">
-      <span class="brand-text dark"><strong>EUNYEON</strong><span>SECURITY &amp; FACILITY</span></span>
+      <span class="brand-text dark"><strong>EUNYEON</strong><span>SECURITY &amp; FACILITIES</span></span>
       <button type="button" class="icon-btn" aria-label="메뉴 닫기" data-menu-close>${icon.close}</button>
     </div>
     <nav class="m-nav" aria-label="모바일 메뉴">${mobile}</nav>
@@ -143,7 +143,7 @@ function footer(): string {
     <div class="footer-top">
       <div class="footer-brand">
         <img src="/logo-optimized.png" alt="" width="40" height="40">
-        <span class="brand-text light"><strong>EUNYEON</strong><span>SECURITY &amp; FACILITY</span></span>
+        <span class="brand-text light"><strong>EUNYEON</strong><span>SECURITY &amp; FACILITIES</span></span>
       </div>
       <ul class="footer-links">
         ${NAV.map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('')}

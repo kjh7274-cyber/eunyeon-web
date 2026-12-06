@@ -90,7 +90,7 @@ export const SERVICES: Service[] = [
   {
     slug: 'security',
     title: '경비·보안',
-    titleEn: 'Facility Security',
+    titleEn: 'Facilities Security',
     image: '/images/biz-security-building.jpg',
     summary: '출입 통제와 순찰, 관제로 시설과 자산을 빈틈없이 지킵니다.',
     headline: '시설의 안전을 상시 관리합니다',
@@ -163,7 +163,7 @@ export const PROCESS = [
 export const HERO_SLIDES = [
   {
     image: '/images/hero-building.jpg',
-    eyebrow: 'EUNYEON SECURITY & FACILITY',
+    eyebrow: 'EUNYEON SECURITY & FACILITIES',
     title: '드러나지 않게,<br>가장 가까이에서 지킵니다.',
     desc: '경호·경비·미화까지, 건물과 사람의 안전을 책임지는 종합 관리 파트너',
   },
