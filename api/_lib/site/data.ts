@@ -168,13 +168,13 @@ export const HERO_SLIDES = [
     desc: '경호·경비·미화까지, 건물과 사람의 안전을 책임지는 종합 관리 파트너',
   },
   {
-    image: '/images/biz-escort.jpg',
+    image: '/images/hero-escort-suit.jpg',
     eyebrow: '경호',
     title: '필요한 순간,<br>가장 먼저 반응합니다.',
     desc: '사전 분석과 절제된 대응으로 의뢰인의 일정과 신변을 보호합니다.',
   },
   {
-    image: '/images/hero-cctv.jpg',
+    image: '/images/hero-security-office.jpg',
     eyebrow: '경비·보안',
     title: '빈틈없는 관리로<br>시설의 안전을 지킵니다.',
     desc: '출입 통제, 순찰, CCTV 관제를 하나의 체계로 운영합니다.',

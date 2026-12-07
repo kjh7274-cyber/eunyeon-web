@@ -1,6 +1,6 @@
 import { COMPANY, NAV, SITE_URL } from './data'
 
-const ASSET_VERSION = '20261206a'
+const ASSET_VERSION = '20261207a'
 
 export const esc = (s: string) =>
   String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!)

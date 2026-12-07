@@ -185,7 +185,13 @@ body:has(.site-header.is-transparent) { padding-top: 0; }
 .hero-slide { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; }
 .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 7s linear; }
 .hero-slide.is-active .hero-img { transform: scale(1); }
-.hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,17,30,.78) 0%, rgba(8,17,30,.5) 55%, rgba(8,17,30,.28) 100%); }
+.hero-overlay {
+  position: absolute; inset: 0;
+  /* 사진 색감은 그대로 두고, 왼쪽 글자 영역만 은은하게 어둡게 (위쪽은 메뉴 가독성용으로 살짝) */
+  background:
+    linear-gradient(180deg, rgba(8,17,30,.38) 0%, rgba(8,17,30,0) 24%),
+    linear-gradient(90deg, rgba(8,17,30,.74) 0%, rgba(8,17,30,.5) 34%, rgba(8,17,30,.16) 64%, rgba(8,17,30,0) 100%);
+}
 .hero-content { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-top: var(--header-h); }
 .hero-eyebrow { font-size: 13.5px; font-weight: 600; letter-spacing: .2em; color: #d6c3a1; margin-bottom: 26px; }
 .hero-title { font-size: clamp(32px, 4.2vw, 60px); line-height: 1.32; font-weight: 600; letter-spacing: -0.025em; color: #fff; }
@@ -451,6 +457,8 @@ body.no-scroll { overflow: hidden; }
 }
 @media (max-width: 640px) {
   .container { padding: 0 20px; }
+  /* 모바일은 글자가 화면 폭 전체에 걸치므로 가로 대신 세로 그라데이션 */
+  .hero-overlay { background: linear-gradient(180deg, rgba(8,17,30,.4) 0%, rgba(8,17,30,.55) 40%, rgba(8,17,30,.5) 70%, rgba(8,17,30,.25) 100%); }
   .home-service { padding: 56px 0 48px; }
   .home-service-head { margin-bottom: 28px; }
   .home-service-desc { font-size: 14.5px; }
