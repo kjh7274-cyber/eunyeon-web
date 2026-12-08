@@ -168,7 +168,7 @@ export const HERO_SLIDES = [
     desc: '경호·경비·미화까지, 건물과 사람의 안전을 책임지는 종합 관리 파트너',
   },
   {
-    image: '/images/hero-escort-suit.jpg',
+    image: '/images/biz-escort.jpg',
     eyebrow: '경호',
     title: '필요한 순간,<br>가장 먼저 반응합니다.',
     desc: '사전 분석과 절제된 대응으로 의뢰인의 일정과 신변을 보호합니다.',
